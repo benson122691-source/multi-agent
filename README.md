@@ -1,3 +1,13 @@
+---
+title: Scam Message Checker
+emoji: 🛡️
+colorFrom: blue
+colorTo: indigo
+sdk: docker
+app_port: 8000
+pinned: false
+---
+
 # 詐騙訊息多 Agent 查核系統
 
 貼上一則可疑訊息，或上傳截圖，系統用多個 AI agent 同時查核，回傳風險等級、具體證據和建議。
@@ -46,6 +56,18 @@ uvicorn api.main:app --reload --port 8000   # 主程式
 ```bash
 docker compose up --build
 ```
+
+## 部署到 Hugging Face Spaces（免費）
+
+同一個容器裡會一起啟動主程式和隔離抓取服務（見 `start.sh`），抓取服務只聽 127.0.0.1，而且啟動時拿掉了 API 金鑰。
+
+1. 在 Hugging Face 建立一個 Space，SDK 選 **Docker**（Blank），硬體選免費的 CPU basic
+2. Space 的 Settings → Variables and secrets：新增 secret `GEMINI_API_KEY`（或 `ANTHROPIC_API_KEY`），variable `LLM_PROVIDER`、`MAX_LLM_CHECKS_PER_DAY`
+3. 在 Hugging Face 建立 Access Token（Write 權限）
+4. GitHub repo 的 Settings → Secrets and variables → Actions：新增 secret `HF_TOKEN`，variable `HF_SPACE`（例如 `你的帳號/scam-checker`）
+5. 之後每次 push 到 main，`.github/workflows/sync-hf.yml` 會自動同步到 Space 並重新建置
+
+最上面那段 `---` 包起來的設定是給 Hugging Face 讀的，不要刪。
 
 ## 常用指令
 

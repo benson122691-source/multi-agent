@@ -1,0 +1,27 @@
+# push 到 main 時，自動把程式同步到 Hugging Face Space（Space 會自己重新建置）
+# 需要在 GitHub repo 的 Settings → Secrets and variables → Actions 設定：
+#   - Secret   HF_TOKEN：Hugging Face 的 Access Token（Write 權限）
+#   - Variable HF_SPACE：Space 名稱，例如 你的帳號/scam-checker
+# 沒設定的話這個 workflow 會直接跳過，不會失敗
+name: 同步到 Hugging Face Space
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: 推送到 Space
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_SPACE: ${{ vars.HF_SPACE }}
+        run: |
+          if [ -z "$HF_TOKEN" ] || [ -z "$HF_SPACE" ]; then
+            echo "沒有設定 HF_TOKEN 或 HF_SPACE，跳過同步"
+            exit 0
+          fi
+          git push --force "https://user:${HF_TOKEN}@huggingface.co/spaces/${HF_SPACE}" HEAD:main
