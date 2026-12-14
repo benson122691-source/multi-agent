@@ -3,7 +3,7 @@
 #
 # 有兩種情況：
 #   1. docker compose：SANDBOX_URL 指向另一個容器（http://sandbox:8001），這裡只啟動主程式
-#   2. 單一容器的平台（Hugging Face Spaces 等）：沒設定 SANDBOX_URL，
+#   2. 單一容器的平台（Render 等）：沒設定 SANDBOX_URL，
 #      就在同一個容器裡用背景程序跑隔離抓取服務，只聽 127.0.0.1，外面連不到
 set -e
 
